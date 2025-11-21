@@ -1,5 +1,5 @@
 import { Link } from "react-router-dom";
-import { ShoppingCart, User, Grid3x3, Search, SlidersHorizontal, MapPin, Tag, LogOut, Settings, ChevronDown, Check } from "lucide-react";
+import { ShoppingCart, User, Grid3x3, Search, SlidersHorizontal, MapPin, Tag, LogOut, Settings, ChevronDown, Check, Bell } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { useCart } from "@/context/CartContext";
@@ -42,6 +42,7 @@ const Navbar = () => {
   const [priceRange, setPriceRange] = useState("all");
   const [selectedLocation, setSelectedLocation] = useState("all");
   const [selectedCity, setSelectedCity] = useState("dubai");
+  const [notificationCount, setNotificationCount] = useState(3); // Mock notification count
 
   const handleLogout = () => {
     logout();
@@ -94,33 +95,79 @@ const Navbar = () => {
             
           </div>
 
-          <div className="flex items-center space-x-6">
-            <Link to="/" className="text-sm font-inter font-medium hover:text-accent transition-colors">
-              Home
-            </Link>
-            <Link to="/" className="text-sm font-inter font-medium hover:text-accent transition-colors">
-              About
-            </Link>
-            <Link to="/" className="text-sm font-inter font-medium hover:text-accent transition-colors">
-              Contact
-            </Link>
-          </div>
+          {!user && (
+            <div className="flex items-center space-x-6">
+              <Link to="/" className="text-sm font-inter font-medium hover:text-accent transition-colors">
+                Home
+              </Link>
+              <Link to="/" className="text-sm font-inter font-medium hover:text-accent transition-colors">
+                About
+              </Link>
+              <Link to="/" className="text-sm font-inter font-medium hover:text-accent transition-colors">
+                Contact
+              </Link>
+            </div>
+          )}
 
           <div className="flex items-center space-x-4">
             {user ? (
               <>
-                <Link to="/dashboard">
-                  <Button variant="ghost" size="sm">
-                    Dashboard
-                  </Button>
-                </Link>
+                {/* Notification Icon */}
                 <DropdownMenu>
                   <DropdownMenuTrigger asChild>
-                    <Button variant="ghost" size="icon">
-                      <User className="h-5 w-5" />
+                    <Button variant="ghost" size="icon" className="relative">
+                      <Bell className="h-5 w-5" />
+                      {notificationCount > 0 && (
+                        <span className="absolute -top-1 -right-1 h-5 w-5 rounded-full bg-red-500 text-white text-xs flex items-center justify-center font-semibold">
+                          {notificationCount > 9 ? '9+' : notificationCount}
+                        </span>
+                      )}
+                    </Button>
+                  </DropdownMenuTrigger>
+                  <DropdownMenuContent align="end" className="w-80">
+                    <div className="p-2">
+                      <div className="flex items-center justify-between mb-2">
+                        <h4 className="font-semibold text-sm">Notifications</h4>
+                        <Button variant="ghost" size="sm" className="h-6 text-xs">
+                          Mark all as read
+                        </Button>
+                      </div>
+                      <div className="space-y-1 max-h-96 overflow-y-auto">
+                        <div className="p-3 rounded-lg hover:bg-muted cursor-pointer">
+                          <p className="text-sm font-medium">New service request received</p>
+                          <p className="text-xs text-muted-foreground mt-1">2 hours ago</p>
+                        </div>
+                        <div className="p-3 rounded-lg hover:bg-muted cursor-pointer">
+                          <p className="text-sm font-medium">Payment received for Request #2</p>
+                          <p className="text-xs text-muted-foreground mt-1">5 hours ago</p>
+                        </div>
+                        <div className="p-3 rounded-lg hover:bg-muted cursor-pointer">
+                          <p className="text-sm font-medium">Service request completed</p>
+                          <p className="text-xs text-muted-foreground mt-1">1 day ago</p>
+                        </div>
+                      </div>
+                    </div>
+                  </DropdownMenuContent>
+                </DropdownMenu>
+
+                {/* Profile Avatar */}
+                <DropdownMenu>
+                  <DropdownMenuTrigger asChild>
+                    <Button variant="ghost" size="icon" className="relative">
+                      <div className="h-8 w-8 rounded-full bg-primary/10 flex items-center justify-center">
+                        <User className="h-5 w-5 text-primary" />
+                      </div>
                     </Button>
                   </DropdownMenuTrigger>
                   <DropdownMenuContent align="end">
+                    <div className="px-2 py-1.5">
+                      <p className="text-sm font-medium">{user.name}</p>
+                      <p className="text-xs text-muted-foreground">{user.email}</p>
+                    </div>
+                    <DropdownMenuSeparator />
+                    <DropdownMenuItem onClick={() => window.location.href = '/dashboard'}>
+                      Dashboard
+                    </DropdownMenuItem>
                     <DropdownMenuItem onClick={handleRoleSwitch}>
                       Switch to {user.role === 'vendor' ? 'Customer' : 'Vendor'}
                     </DropdownMenuItem>
@@ -137,22 +184,24 @@ const Navbar = () => {
                 </DropdownMenu>
               </>
             ) : (
-              <Link to="/login">
-                <Button variant="ghost" size="sm">
-                  Login
-                </Button>
-              </Link>
+              <>
+                <Link to="/login">
+                  <Button variant="ghost" size="sm">
+                    Login
+                  </Button>
+                </Link>
+                <Link to="/cart">
+                  <Button variant="ghost" size="icon" className="relative">
+                    <ShoppingCart className="h-5 w-5" />
+                    {cart.length > 0 && (
+                      <span className="absolute -top-1 -right-1 h-5 w-5 rounded-full bg-accent text-accent-foreground text-xs flex items-center justify-center font-semibold">
+                        {cart.length}
+                      </span>
+                    )}
+                  </Button>
+                </Link>
+              </>
             )}
-            <Link to="/cart">
-              <Button variant="ghost" size="icon" className="relative">
-                <ShoppingCart className="h-5 w-5" />
-                {cart.length > 0 && (
-                  <span className="absolute -top-1 -right-1 h-5 w-5 rounded-full bg-accent text-accent-foreground text-xs flex items-center justify-center font-semibold">
-                    {cart.length}
-                  </span>
-                )}
-              </Button>
-            </Link>
           </div>
         </div>
       </div>
