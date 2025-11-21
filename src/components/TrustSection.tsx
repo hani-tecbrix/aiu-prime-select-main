@@ -29,7 +29,7 @@ const TrustSection = () => {
       <div className="container mx-auto px-4">
         <div className="text-center mb-16">
           <h2 className="font-playfair text-4xl md:text-5xl font-bold mb-4">
-            Why Choose ASUAE?
+            Why Choose Anything in Dubai (AID)?
           </h2>
           <p className="font-inter text-muted-foreground text-lg max-w-2xl mx-auto">
             Your trusted partner for premium services across the United Arab Emirates

@@ -1,17 +1,14 @@
 import { useParams, Link, useNavigate } from "react-router-dom";
-import { services, categories, areaPromotions } from "@/data/mockData";
+import { services, categories } from "@/data/mockData";
 import MainLayout from "@/components/MainLayout";
 import { Button } from "@/components/ui/button";
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { Card, CardContent } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
-import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { Separator } from "@/components/ui/separator";
-import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
-import { Star, MapPin, Clock, ArrowLeft, CheckCircle, Shield, Award, Users, Phone, Mail, MessageSquare, Heart, Share2, Bookmark, ThumbsUp, AlertCircle, Calendar, CreditCard } from "lucide-react";
+import { CheckCircle, ArrowLeft, Clock, MapPin, Star, Shield, Award, Users, TrendingUp } from "lucide-react";
 import { useCart } from "@/context/CartContext";
 import { useAuth } from "@/context/AuthContext";
 import { toast } from "sonner";
-import { useState } from "react";
+import { useState, useEffect } from "react";
 
 const ServiceDetail = () => {
   const { id } = useParams();
@@ -19,14 +16,23 @@ const ServiceDetail = () => {
   const service = services.find((s) => s.id === id);
   const { addToCart } = useCart();
   const { user } = useAuth();
-  const [isBookmarked, setIsBookmarked] = useState(false);
-  const [activeTab, setActiveTab] = useState('overview');
+  const [isScrolled, setIsScrolled] = useState(false);
+  const category = categories.find(c => c.id === service?.category);
+
+  // Handle scroll for sticky CTA
+  useEffect(() => {
+    const handleScroll = () => {
+      setIsScrolled(window.scrollY > 100);
+    };
+    window.addEventListener('scroll', handleScroll);
+    return () => window.removeEventListener('scroll', handleScroll);
+  }, []);
 
   if (!service) {
     return (
       <MainLayout layoutType="public">
         <div className="container mx-auto px-4 py-16 text-center">
-          <h1 className="font-playfair text-4xl font-bold mb-4">Service Not Found</h1>
+          <h1 className="text-4xl font-bold mb-4">Service Not Found</h1>
           <Link to="/">
             <Button>Back to Home</Button>
           </Link>
@@ -35,387 +41,236 @@ const ServiceDetail = () => {
     );
   }
 
-  const handleAddToCart = () => {
+  const handleRequestService = () => {
     if (!user) {
-      toast.error("Please login to add items to cart");
+      toast.error("Please login to request service");
       navigate('/login');
       return;
     }
     addToCart(service);
-    toast.success("Added to cart", {
+    toast.success("Service added to cart", {
       description: service.name,
     });
   };
 
-  const handleContactProvider = () => {
-    if (!user) {
-      toast.error("Please login to contact provider");
-      navigate('/login');
-      return;
-    }
-    toast.success("Contact request sent", {
-      description: "Provider will respond within 24 hours",
-    });
-  };
+  // Mock data for required documents and included services
+  const requiredDocuments = [
+    "Passport copy (all partners and shareholders)",
+    "Emirates ID copy (if applicable, for UAE residents)",
+    "Visa copy (if applicable)",
+    "No Objection Certificate (NOC) from current sponsor (if employed in UAE)",
+    "Business plan summary (brief outline of activities)",
+    "Proof of address (utility bill or tenancy contract)",
+    "Bank reference letter (for main shareholder)",
+  ];
 
-  const handleBookmark = () => {
-    if (!user) {
-      toast.error("Please login to bookmark services");
-      navigate('/login');
-      return;
-    }
-    setIsBookmarked(!isBookmarked);
-    toast.success(isBookmarked ? "Removed from bookmarks" : "Added to bookmarks");
-  };
-
-  const handleShare = () => {
-    navigator.share?.({
-      title: service.name,
-      text: service.shortDescription,
-      url: window.location.href,
-    }).catch(() => {
-      navigator.clipboard.writeText(window.location.href);
-      toast.success("Link copied to clipboard");
-    });
-  };
-
-  const relatedServices = services.filter(s => s.category === service.category && s.id !== service.id).slice(0, 3);
-  const category = categories.find(c => c.id === service.category);
-  const promotion = areaPromotions.find(p => p.area.toLowerCase().includes(service.area.toLowerCase()));
+  const includedServices = [
+    "Business license application & registration",
+    "Trade name reservation",
+    "Memorandum of Association drafting",
+    "Initial government approvals",
+    "Dedicated account manager support",
+    "One-year virtual office address (optional add-on)",
+  ];
 
   return (
     <MainLayout layoutType="public">
-      <div className="font-inter">
-        <div className="container mx-auto px-4 py-8">
-        {/* Breadcrumb and Actions */}
-        <div className="flex items-center justify-between mb-8">
-          <Link to="/" className="inline-flex items-center space-x-2 text-sm font-medium hover:text-accent">
-            <ArrowLeft className="h-4 w-4" />
-            <span>Back to Services</span>
-          </Link>
-
-          <div className="flex items-center space-x-2">
-            <Button variant="outline" size="sm" onClick={handleBookmark}>
-              <Bookmark className={`h-4 w-4 mr-2 ${isBookmarked ? 'fill-current' : ''}`} />
-              {isBookmarked ? 'Bookmarked' : 'Bookmark'}
-            </Button>
-            <Button variant="outline" size="sm" onClick={handleShare}>
-              <Share2 className="h-4 w-4 mr-2" />
-              Share
+      <div className="min-h-screen bg-gray-50">
+        <div className="container mx-auto px-4 py-6 md:py-12">
+          {/* Back Button */}
+          <div className="mb-6">
+            <Button
+              variant="ghost"
+              onClick={() => navigate(-1)}
+              className="flex items-center gap-2 text-gray-600 hover:text-gray-900 transition-colors"
+            >
+              <ArrowLeft className="h-4 w-4" />
+              <span>Back</span>
             </Button>
           </div>
-        </div>
 
-        {/* Promotion Banner */}
-        {promotion && (
-          <Card className="mb-8 border-accent bg-accent/5">
-            <CardContent className="p-4">
-              <div className="flex items-center justify-between">
-                <div>
-                  <h3 className="font-semibold text-accent">{promotion.discount} OFF</h3>
-                  <p className="text-sm text-muted-foreground">{promotion.description}</p>
-                </div>
-                <Badge variant="secondary">{promotion.code}</Badge>
-              </div>
-            </CardContent>
-          </Card>
-        )}
-
-        <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
-          {/* Main Content */}
-          <div className="lg:col-span-2">
-            {/* Image Gallery */}
-            <div className="aspect-[16/9] bg-secondary mb-6 overflow-hidden rounded-lg">
-              <img
-                src={service.image}
-                alt={service.name}
-                className="w-full h-full object-cover"
-              />
-            </div>
-
-            {/* Service Details Tabs */}
-            <Tabs value={activeTab} onValueChange={setActiveTab} className="w-full">
-              <TabsList className="grid w-full grid-cols-4">
-                <TabsTrigger value="overview">Overview</TabsTrigger>
-                <TabsTrigger value="details">Details</TabsTrigger>
-                <TabsTrigger value="reviews">Reviews</TabsTrigger>
-                <TabsTrigger value="faq">FAQ</TabsTrigger>
-              </TabsList>
-
-              <TabsContent value="overview" className="space-y-6">
-                <div>
-                  <h2 className="font-playfair text-2xl font-semibold mb-4">Service Overview</h2>
-                  <p className="text-muted-foreground leading-relaxed">{service.description}</p>
-                </div>
-
-                <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-                  <Card>
-                    <CardContent className="p-4 text-center">
-                      <CheckCircle className="h-8 w-8 text-green-500 mx-auto mb-2" />
-                      <h3 className="font-semibold">Verified Provider</h3>
-                      <p className="text-sm text-muted-foreground">Licensed & insured</p>
-                    </CardContent>
-                  </Card>
-                  <Card>
-                    <CardContent className="p-4 text-center">
-                      <Shield className="h-8 w-8 text-blue-500 mx-auto mb-2" />
-                      <h3 className="font-semibold">Secure Payment</h3>
-                      <p className="text-sm text-muted-foreground">100% protected</p>
-                    </CardContent>
-                  </Card>
-                  <Card>
-                    <CardContent className="p-4 text-center">
-                      <Award className="h-8 w-8 text-purple-500 mx-auto mb-2" />
-                      <h3 className="font-semibold">Quality Assured</h3>
-                      <p className="text-sm text-muted-foreground">Satisfaction guaranteed</p>
-                    </CardContent>
-                  </Card>
-                </div>
-              </TabsContent>
-
-              <TabsContent value="details" className="space-y-6">
-                <div>
-                  <h3 className="font-semibold mb-4">Service Specifications</h3>
-                  <div className="space-y-3">
-                    <div className="flex justify-between py-2 border-b">
-                      <span className="text-muted-foreground">Category</span>
-                      <span className="font-medium">{category?.name}</span>
-                    </div>
-                    <div className="flex justify-between py-2 border-b">
-                      <span className="text-muted-foreground">Duration</span>
-                      <span className="font-medium">{service.duration}</span>
-                    </div>
-                    <div className="flex justify-between py-2 border-b">
-                      <span className="text-muted-foreground">Location</span>
-                      <span className="font-medium">{service.area}</span>
-                    </div>
-                    <div className="flex justify-between py-2 border-b">
-                      <span className="text-muted-foreground">Provider</span>
-                      <span className="font-medium">{service.provider}</span>
-                    </div>
+          {/* Hero Section */}
+          <div className="bg-gradient-to-br from-blue-50 via-white to-gray-50 rounded-2xl p-6 md:p-12 mb-12 shadow-sm border border-gray-100">
+            <div className="grid grid-cols-1 lg:grid-cols-2 gap-8 lg:gap-12 items-center">
+              {/* Left Side - Text Content */}
+              <div className="space-y-6 order-2 lg:order-1">
+                {/* Category Badge */}
+                {category && (
+                  <Badge variant="secondary" className="mb-2">
+                    {category.name}
+                  </Badge>
+                )}
+                
+                <h1 className="text-3xl md:text-4xl lg:text-5xl font-bold text-gray-900 leading-tight">
+                  {service.name}
+                </h1>
+                
+                {/* Service Meta Info */}
+                <div className="flex flex-wrap items-center gap-4 text-sm text-gray-600">
+                  <div className="flex items-center gap-2">
+                    <Star className="h-4 w-4 fill-yellow-400 text-yellow-400" />
+                    <span className="font-semibold text-gray-900">{service.rating}</span>
+                    <span>({service.reviews} reviews)</span>
                   </div>
-                </div>
-
-                <div>
-                  <h3 className="font-semibold mb-4">What's Included</h3>
-                  <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
-                    <div className="flex items-center space-x-2">
-                      <CheckCircle className="h-5 w-5 text-green-500" />
-                      <span className="text-sm">Professional consultation</span>
-                    </div>
-                    <div className="flex items-center space-x-2">
-                      <CheckCircle className="h-5 w-5 text-green-500" />
-                      <span className="text-sm">All necessary documentation</span>
-                    </div>
-                    <div className="flex items-center space-x-2">
-                      <CheckCircle className="h-5 w-5 text-green-500" />
-                      <span className="text-sm">Government fee processing</span>
-                    </div>
-                    <div className="flex items-center space-x-2">
-                      <CheckCircle className="h-5 w-5 text-green-500" />
-                      <span className="text-sm">24/7 support</span>
-                    </div>
-                  </div>
-                </div>
-              </TabsContent>
-
-              <TabsContent value="reviews" className="space-y-6">
-                <div className="flex items-center justify-between">
-                  <div>
-                    <h3 className="font-semibold">Customer Reviews</h3>
-                    <div className="flex items-center space-x-2 mt-1">
-                      <div className="flex">
-                        {[...Array(5)].map((_, i) => (
-                          <Star key={i} className={`h-4 w-4 ${i < Math.floor(service.rating) ? 'fill-accent text-accent' : 'text-muted'}`} />
-                        ))}
-                      </div>
-                      <span className="font-medium">{service.rating}</span>
-                      <span className="text-muted-foreground">({service.reviews} reviews)</span>
-                    </div>
-                  </div>
-                </div>
-
-                <div className="space-y-4">
-                  {[...Array(3)].map((_, i) => (
-                    <Card key={i}>
-                      <CardContent className="p-4">
-                        <div className="flex items-start space-x-3">
-                          <Avatar>
-                            <AvatarFallback>U{i+1}</AvatarFallback>
-                          </Avatar>
-                          <div className="flex-1">
-                            <div className="flex items-center justify-between mb-2">
-                              <span className="font-medium">User {i+1}</span>
-                              <div className="flex">
-                                {[...Array(5)].map((_, j) => (
-                                  <Star key={j} className="h-3 w-3 fill-accent text-accent" />
-                                ))}
-                              </div>
-                            </div>
-                            <p className="text-sm text-muted-foreground">
-                              Excellent service! Professional team and quick turnaround. Highly recommended.
-                            </p>
-                          </div>
-                        </div>
-                      </CardContent>
-                    </Card>
-                  ))}
-                </div>
-              </TabsContent>
-
-              <TabsContent value="faq" className="space-y-4">
-                <div>
-                  <h3 className="font-semibold mb-4">Frequently Asked Questions</h3>
-                  <div className="space-y-4">
-                    <Card>
-                      <CardContent className="p-4">
-                        <h4 className="font-medium mb-2">How long does the process take?</h4>
-                        <p className="text-sm text-muted-foreground">Typically {service.duration} from start to completion.</p>
-                      </CardContent>
-                    </Card>
-                    <Card>
-                      <CardContent className="p-4">
-                        <h4 className="font-medium mb-2">What documents do I need?</h4>
-                        <p className="text-sm text-muted-foreground">Passport copy, visa page, and residence visa. Our team will guide you through all requirements.</p>
-                      </CardContent>
-                    </Card>
-                    <Card>
-                      <CardContent className="p-4">
-                        <h4 className="font-medium mb-2">Is the service refundable?</h4>
-                        <p className="text-sm text-muted-foreground">Full refund available if cancelled within 24 hours. Partial refund for cancellations up to 48 hours before service date.</p>
-                      </CardContent>
-                    </Card>
-                  </div>
-                </div>
-              </TabsContent>
-            </Tabs>
-          </div>
-
-          {/* Sidebar */}
-          <div className="space-y-6">
-            {/* Service Summary */}
-            <Card>
-              <CardHeader>
-                <CardTitle className="text-xl">{service.name}</CardTitle>
-                <CardDescription>{service.provider}</CardDescription>
-              </CardHeader>
-              <CardContent className="space-y-4">
-                <div className="flex items-center space-x-4">
-                  <div className="flex items-center space-x-1">
-                    <Star className="h-5 w-5 fill-accent text-accent" />
-                    <span className="font-semibold">{service.rating}</span>
-                    <span className="text-muted-foreground">({service.reviews})</span>
-                  </div>
-                </div>
-
-                <div className="space-y-2">
-                  <div className="flex items-center space-x-2 text-sm text-muted-foreground">
+                  <div className="flex items-center gap-2">
                     <Clock className="h-4 w-4" />
                     <span>{service.duration}</span>
                   </div>
-                  <div className="flex items-center space-x-2 text-sm text-muted-foreground">
+                  <div className="flex items-center gap-2">
                     <MapPin className="h-4 w-4" />
                     <span>{service.area}</span>
                   </div>
                 </div>
-
-                <Separator />
-
-                <div>
-                  <div className="flex items-center justify-between mb-2">
-                    <span className="text-sm text-muted-foreground">Total Price</span>
-                    <span className="font-playfair text-2xl font-bold text-green-600">AED {service.price.toLocaleString()}</span>
+                
+                <p className="text-base md:text-lg text-gray-700 leading-relaxed">
+                  {service.description}
+                </p>
+                
+                {/* Trust Indicators */}
+                <div className="flex flex-wrap gap-4 pt-2">
+                  <div className="flex items-center gap-2 text-sm text-gray-600">
+                    <Shield className="h-4 w-4 text-green-600" />
+                    <span>Verified Provider</span>
                   </div>
-                  {promotion && (
-                    <div className="text-sm text-accent">
-                      {promotion.discount} with code: {promotion.code}
-                    </div>
-                  )}
+                  <div className="flex items-center gap-2 text-sm text-gray-600">
+                    <Award className="h-4 w-4 text-blue-600" />
+                    <span>Quality Assured</span>
+                  </div>
+                  <div className="flex items-center gap-2 text-sm text-gray-600">
+                    <Users className="h-4 w-4 text-purple-600" />
+                    <span>500+ Customers</span>
+                  </div>
                 </div>
-
-                <div className="space-y-2">
-                  <Button onClick={handleAddToCart} size="lg" className="w-full">
-                    <CreditCard className="h-4 w-4 mr-2" />
+                
+                <div className="flex flex-col sm:flex-row gap-4 pt-2">
+                  <Button 
+                    onClick={handleRequestService}
+                    size="lg"
+                    className="bg-blue-600 hover:bg-blue-700 text-white px-8 py-6 text-base md:text-lg font-semibold shadow-lg hover:shadow-xl transition-all duration-200"
+                  >
+                    Request Service
+                  </Button>
+                  <Button 
+                    variant="outline"
+                    size="lg"
+                    onClick={() => {
+                      if (!user) {
+                        toast.error("Please login to add items to cart");
+                        navigate('/login');
+                        return;
+                      }
+                      addToCart(service);
+                      toast.success("Added to cart", {
+                        description: service.name,
+                      });
+                    }}
+                    className="px-8 py-6 text-base md:text-lg font-semibold border-2"
+                  >
                     Add to Cart
                   </Button>
-                  <Button variant="outline" onClick={handleContactProvider} className="w-full">
-                    <MessageSquare className="h-4 w-4 mr-2" />
-                    Contact Provider
-                  </Button>
                 </div>
-              </CardContent>
-            </Card>
-
-            {/* Provider Info */}
-            <Card>
-              <CardHeader>
-                <CardTitle className="text-lg">Service Provider</CardTitle>
-              </CardHeader>
-              <CardContent className="space-y-4">
-                <div className="flex items-center space-x-3">
-                  <Avatar className="h-12 w-12">
-                    <AvatarFallback>{service.provider.split(' ').map(n => n[0]).join('')}</AvatarFallback>
-                  </Avatar>
-                  <div>
-                    <h4 className="font-medium">{service.provider}</h4>
-                    <p className="text-sm text-muted-foreground">Verified Provider</p>
+              </div>
+              
+              {/* Right Side - Image */}
+              <div className="flex justify-center lg:justify-end order-1 lg:order-2">
+                <div className="w-full max-w-md">
+                  <div className="bg-white rounded-xl p-6 md:p-8 shadow-lg border border-gray-200 overflow-hidden group">
+                    <div className="aspect-square rounded-lg overflow-hidden">
+                      <img
+                        src={service.image}
+                        alt={service.name}
+                        className="w-full h-full object-cover transition-transform duration-300 group-hover:scale-105"
+                      />
+                    </div>
                   </div>
                 </div>
+              </div>
+            </div>
+          </div>
 
-                <div className="space-y-2">
-                  <div className="flex items-center space-x-2 text-sm">
-                    <Users className="h-4 w-4 text-muted-foreground" />
-                    <span>500+ Happy Customers</span>
-                  </div>
-                  <div className="flex items-center space-x-2 text-sm">
-                    <Award className="h-4 w-4 text-muted-foreground" />
-                    <span>5-Star Rated</span>
-                  </div>
-                </div>
+          {/* Service Overview Section */}
+          <div className="mb-12">
+            <h2 className="text-2xl md:text-3xl font-bold text-gray-900 mb-6">Service Overview</h2>
+            <div className="space-y-5 text-gray-700 leading-relaxed text-base md:text-lg">
+              <p>
+                Our Premium Company Setup package is designed for entrepreneurs and businesses looking for a seamless entry into Dubai's dynamic free zone economy. We handle all aspects of company registration, ensuring compliance with local regulations and providing expert guidance every step of the way.
+              </p>
+              <p>
+                From initial consultation to final license issuance, our team of specialists manages documentation, liaises with government authorities, and provides post-setup support. This allows you to focus on your core business activities while we take care of the administrative complexities.
+              </p>
+              <p>
+                The package includes assistance with selecting the most suitable free zone, trade name registration, memorandum of association drafting, and initial approvals from regulatory bodies. We pride ourselves on transparency, efficiency, and a client-centric approach.
+              </p>
+            </div>
+          </div>
 
-                <div className="flex space-x-2">
-                  <Button variant="outline" size="sm" className="flex-1">
-                    <Phone className="h-4 w-4 mr-1" />
-                    Call
-                  </Button>
-                  <Button variant="outline" size="sm" className="flex-1">
-                    <Mail className="h-4 w-4 mr-1" />
-                    Email
-                  </Button>
-                </div>
-              </CardContent>
-            </Card>
-
-            {/* Related Services */}
-            {relatedServices.length > 0 && (
-              <Card>
-                <CardHeader>
-                  <CardTitle className="text-lg">Related Services</CardTitle>
-                </CardHeader>
-                <CardContent className="space-y-3">
-                  {relatedServices.map((relatedService) => (
-                    <Link key={relatedService.id} to={`/service/${relatedService.id}`}>
-                      <div className="flex items-center space-x-3 p-2 rounded hover:bg-muted transition-colors">
-                        <div className="w-12 h-12 bg-secondary rounded overflow-hidden">
-                          <img
-                            src={relatedService.image}
-                            alt={relatedService.name}
-                            className="w-full h-full object-cover"
-                          />
-                        </div>
-                        <div className="flex-1">
-                          <h4 className="font-medium text-sm">{relatedService.name}</h4>
-                          <p className="text-sm text-muted-foreground">AED {relatedService.price.toLocaleString()}</p>
-                        </div>
-                      </div>
-                    </Link>
+          {/* Required Documents & Pricing Section */}
+          <div className="grid grid-cols-1 lg:grid-cols-2 gap-8 mb-12">
+            {/* Left Column - Required Documents */}
+            <Card className="border-gray-200 shadow-sm">
+              <CardContent className="p-6 md:p-8">
+                <h2 className="text-2xl md:text-3xl font-bold text-gray-900 mb-6">Required Documents</h2>
+                <div className="space-y-4">
+                  {requiredDocuments.map((doc, index) => (
+                    <div key={index} className="flex items-start gap-3 group">
+                      <CheckCircle className="h-5 w-5 text-blue-600 mt-0.5 flex-shrink-0 group-hover:scale-110 transition-transform" />
+                      <span className="text-gray-700 leading-relaxed">{doc}</span>
+                    </div>
                   ))}
-                </CardContent>
-              </Card>
-            )}
+                </div>
+              </CardContent>
+            </Card>
+
+            {/* Right Column - Pricing */}
+            <Card className="bg-blue-50 border-blue-100 shadow-sm">
+              <CardContent className="p-6 md:p-8">
+                <h2 className="text-2xl md:text-3xl font-bold text-gray-900 mb-6">Pricing</h2>
+                <div className="mb-8">
+                  <div className="text-4xl md:text-5xl font-bold text-gray-900 mb-2">
+                    AED {service.price.toLocaleString()}
+                  </div>
+                  <p className="text-gray-600 text-sm md:text-base">Starting from</p>
+                </div>
+                <div className="space-y-4 mb-8">
+                  {includedServices.map((item, index) => (
+                    <div key={index} className="flex items-start gap-3 group">
+                      <CheckCircle className="h-5 w-5 text-blue-600 mt-0.5 flex-shrink-0 group-hover:scale-110 transition-transform" />
+                      <span className="text-gray-700 leading-relaxed">{item}</span>
+                    </div>
+                  ))}
+                </div>
+                <div className="pt-6 border-t border-blue-200">
+                  <p className="text-xs md:text-sm text-gray-600 leading-relaxed">
+                    Price is an estimate starting from AED {service.price.toLocaleString()} and may vary based on chosen free zone, specific business activities, and additional services. All government fees and third-party charges are subject to change.
+                  </p>
+                </div>
+              </CardContent>
+            </Card>
+          </div>
+
+          {/* Sticky CTA Button for Mobile */}
+          <div 
+            className={`fixed bottom-0 left-0 right-0 bg-white border-t border-gray-200 shadow-lg p-4 z-50 transition-transform duration-300 lg:hidden ${
+              isScrolled ? 'translate-y-0' : 'translate-y-full'
+            }`}
+          >
+            <div className="container mx-auto flex items-center justify-between gap-4">
+              <div>
+                <div className="text-xl font-bold text-gray-900">
+                  AED {service.price.toLocaleString()}
+                </div>
+                <div className="text-xs text-gray-600">Starting from</div>
+              </div>
+              <Button 
+                onClick={handleRequestService}
+                size="lg"
+                className="bg-blue-600 hover:bg-blue-700 text-white px-6 py-6 font-semibold flex-1 max-w-xs"
+              >
+                Request Service
+              </Button>
+            </div>
           </div>
         </div>
-      </div>
       </div>
     </MainLayout>
   );

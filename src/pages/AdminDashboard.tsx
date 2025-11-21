@@ -1344,11 +1344,11 @@ const AdminDashboard = ({ activeTab, onTabChange }: AdminDashboardProps) => {
                   </div>
                   <div className="space-y-2">
                     <Label>Platform Name</Label>
-                    <Input defaultValue="ASUAE - All Services of UAE" />
+                    <Input defaultValue="Anything in Dubai (AID)" />
                   </div>
                   <div className="space-y-2">
                     <Label>Support Email</Label>
-                    <Input type="email" defaultValue="support@asuae.com" />
+                    <Input type="email" defaultValue="support@aid.com" />
                   </div>
                   <Button>
                     <Save className="mr-2 h-4 w-4" />

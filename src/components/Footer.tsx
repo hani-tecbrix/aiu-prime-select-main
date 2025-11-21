@@ -38,9 +38,9 @@ const Footer = () => {
       <div className="container mx-auto px-4 py-16">
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-6 gap-8 mb-12">
           <div className="lg:col-span-2">
-            <h3 className="font-playfair text-3xl font-bold mb-4">ASUAE</h3>
+            <h3 className="font-playfair text-3xl font-bold mb-4">Anything in Dubai (AID)</h3>
             <p className="font-inter text-sm text-background/80 mb-6 leading-relaxed">
-              All Services of UAE - One Platform. Your trusted partner for premium services across the United Arab Emirates, serving both businesses and individuals. 
+              Anything in Dubai (AID) - All Services of UAE on one platform. Your trusted partner for premium services across the United Arab Emirates, serving both businesses and individuals. 
               Excellence delivered, every time.
             </p>
             
@@ -51,7 +51,7 @@ const Footer = () => {
               </div>
               <div className="flex items-center space-x-3 text-sm">
                 <Mail className="h-4 w-4 text-accent" />
-                <span className="text-background/80">info@asuae.com</span>
+                <span className="text-background/80">info@aid.com</span>
               </div>
               <div className="flex items-start space-x-3 text-sm">
                 <MapPin className="h-4 w-4 text-accent mt-1" />
@@ -131,7 +131,7 @@ const Footer = () => {
         <div className="border-t border-background/20 pt-8">
           <div className="flex flex-col md:flex-row justify-between items-center space-y-4 md:space-y-0">
             <p className="font-inter text-sm text-background/70">
-              &copy; 2025 ASUAE. All rights reserved.
+              &copy; 2025 Anything in Dubai (AID). All rights reserved.
             </p>
             <div className="flex space-x-6 font-inter text-sm">
               <a href="#" className="text-background/70 hover:text-accent transition-colors">

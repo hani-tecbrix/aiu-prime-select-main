@@ -58,7 +58,7 @@ const AppCTA = () => {
               <div className="bg-background/10 backdrop-blur-sm border border-background/20 p-8 rounded-lg">
                 <h3 className="font-playfair text-2xl font-bold mb-6">For Service Providers</h3>
                 <p className="font-inter text-background/80 mb-6">
-                  Are you a company or vendor? Join ASUAE to reach thousands of potential clients across the UAE.
+                  Are you a company or vendor? Join Anything in Dubai (AID) to reach thousands of potential clients across the UAE.
                 </p>
                 <ul className="space-y-3 mb-6">
                   <li className="flex items-center gap-2">
