@@ -13,7 +13,7 @@ import {
   Building2, Plane, Hotel, Landmark, Wallet, TrendingUp, Shield,
   DollarSign, Wrench, Calendar, Home, Package, Users, ShoppingBag,
   CheckCircle, Clock, AlertCircle, ArrowUp, ArrowDown, Activity, Eye, ExternalLink, Circle, Search,
-  UserCheck, FileText, Download, Filter, Mail, Phone, MapPin, Star, Ban, CheckCircle2, XCircle
+  UserCheck, FileText, Download, Filter, Mail, Phone, MapPin, Star, Ban, CheckCircle2, XCircle, User as UserIcon
 } from 'lucide-react';
 import { Category, ServiceRequest, User } from '@/types/service';
 import { categories as initialCategories, mockServiceRequests, mockUsers, services } from '@/data/mockData';
@@ -1670,80 +1670,205 @@ const AdminDashboard = ({ activeTab, onTabChange }: AdminDashboardProps) => {
             </SheetDescription>
           </SheetHeader>
 
-          {selectedRequest && (
-            <div className="space-y-6 mt-6">
-              <div className="space-y-4">
-                <div className="flex items-center justify-between">
-                  <div>
-                    <h3 className="text-lg font-semibold">Request #{selectedRequest.id}</h3>
-                    <p className="text-sm text-muted-foreground mt-1">{selectedRequest.details}</p>
-                  </div>
-                  <Badge className={
-                    selectedRequest.status === 'pending' ? 'bg-yellow-100 text-yellow-800' :
-                    selectedRequest.status === 'accepted' ? 'bg-blue-100 text-blue-800' :
-                    selectedRequest.status === 'in_progress' ? 'bg-purple-100 text-purple-800' :
-                    selectedRequest.status === 'completed' ? 'bg-green-100 text-green-800' :
-                    'bg-gray-100 text-gray-800'
-                  }>
-                    {selectedRequest.status.replace('_', ' ')}
-                  </Badge>
-                </div>
-
-                <div className="grid grid-cols-2 gap-4">
-                  <div className="space-y-1">
-                    <p className="text-sm text-muted-foreground">Service Price</p>
-                    <p className="text-xl font-bold text-green-600">
-                      AED {selectedRequest.price.toLocaleString()}
-                    </p>
-                  </div>
-                  <div className="space-y-1">
-                    <p className="text-sm text-muted-foreground">Request ID</p>
-                    <p className="font-medium">#{selectedRequest.id}</p>
-                  </div>
-                  <div className="space-y-1">
-                    <p className="text-sm text-muted-foreground">Customer</p>
-                    <p className="font-medium">
-                      {allCustomers.find(c => c.id === selectedRequest.customerId)?.name || 'Unknown'}
-                    </p>
-                  </div>
-                  <div className="space-y-1">
-                    <p className="text-sm text-muted-foreground">Vendor</p>
-                    <p className="font-medium">
-                      {allVendors.find(v => v.id === selectedRequest.vendorId)?.name || 'Unassigned'}
-                    </p>
-                  </div>
-                  <div className="space-y-1">
-                    <p className="text-sm text-muted-foreground">Created Date</p>
-                    <p className="font-medium">
-                      {new Date(selectedRequest.createdAt).toLocaleDateString()}
-                    </p>
-                  </div>
-                  <div className="space-y-1">
-                    <p className="text-sm text-muted-foreground">Last Updated</p>
-                    <p className="font-medium">
-                      {new Date(selectedRequest.updatedAt).toLocaleDateString()}
-                    </p>
+          {selectedRequest && (() => {
+            const customer = allCustomers.find(c => c.id === selectedRequest.customerId);
+            const vendor = allVendors.find(v => v.id === selectedRequest.vendorId);
+            const service = services.find(s => s.id === selectedRequest.serviceId);
+            const customerAddress = customer?.email ? `${customer.email}` : 'Address not provided';
+            
+            return (
+              <div className="space-y-6 mt-6">
+                {/* Request Info */}
+                <div className="space-y-4">
+                  <div className="flex items-center justify-between">
+                    <div>
+                      <h3 className="text-lg font-semibold">Request #{selectedRequest.id}</h3>
+                      <p className="text-sm text-muted-foreground mt-1">{selectedRequest.details}</p>
+                    </div>
+                    <Badge className={
+                      selectedRequest.status === 'pending' ? 'bg-yellow-100 text-yellow-800' :
+                      selectedRequest.status === 'accepted' ? 'bg-blue-100 text-blue-800' :
+                      selectedRequest.status === 'in_progress' ? 'bg-purple-100 text-purple-800' :
+                      selectedRequest.status === 'completed' ? 'bg-green-100 text-green-800' :
+                      'bg-gray-100 text-gray-800'
+                    }>
+                      {selectedRequest.status.replace('_', ' ')}
+                    </Badge>
                   </div>
                 </div>
 
-                <div className="space-y-2 pt-4 border-t">
-                  <p className="text-sm font-medium">Request Details</p>
-                  <p className="text-sm text-muted-foreground">{selectedRequest.details}</p>
-                </div>
-
-                {selectedRequest.attachments && selectedRequest.attachments.length > 0 && (
-                  <div className="space-y-2 pt-4 border-t">
-                    <p className="text-sm font-medium">Attachments</p>
-                    <div className="flex flex-wrap gap-2">
-                      {selectedRequest.attachments.map((attachment, index) => (
-                        <Badge key={index} variant="outline">{attachment}</Badge>
-                      ))}
+                {/* Service Information */}
+                {service && (
+                  <div className="space-y-4 pt-4 border-t">
+                    <h4 className="font-medium flex items-center gap-2">
+                      <Package className="h-4 w-4" />
+                      Service Information
+                    </h4>
+                    <div className="flex gap-6">
+                      {/* Service Image - Left */}
+                      <div className="flex-shrink-0">
+                        <div className="w-48 h-48 rounded-lg overflow-hidden border bg-muted">
+                          <img
+                            src={service.image}
+                            alt={service.name}
+                            className="w-full h-full object-cover"
+                          />
+                        </div>
+                      </div>
+                      {/* Service Metadata - Right */}
+                      <div className="flex-1 space-y-3">
+                        <div>
+                          <h5 className="text-lg font-semibold">{service.name}</h5>
+                          <p className="text-sm text-muted-foreground mt-1">{service.shortDescription}</p>
+                        </div>
+                        <div className="grid grid-cols-2 gap-4">
+                          <div className="space-y-1">
+                            <p className="text-xs text-muted-foreground">Service Price</p>
+                            <p className="font-semibold text-green-600">
+                              AED {service.price.toLocaleString()}
+                            </p>
+                          </div>
+                          <div className="space-y-1">
+                            <p className="text-xs text-muted-foreground">Duration</p>
+                            <p className="font-medium">{service.duration}</p>
+                          </div>
+                          <div className="space-y-1">
+                            <p className="text-xs text-muted-foreground">Provider</p>
+                            <p className="font-medium">{service.provider}</p>
+                          </div>
+                          <div className="space-y-1">
+                            <p className="text-xs text-muted-foreground">Area</p>
+                            <p className="font-medium">{service.area}</p>
+                          </div>
+                        </div>
+                        {service.description && (
+                          <div className="space-y-1 pt-2 border-t">
+                            <p className="text-xs text-muted-foreground">Full Description</p>
+                            <p className="text-sm">{service.description}</p>
+                          </div>
+                        )}
+                      </div>
                     </div>
                   </div>
                 )}
+
+                {/* Customer Information */}
+                <div className="space-y-4 pt-4 border-t">
+                  <h4 className="font-medium flex items-center gap-2">
+                    <UserIcon className="h-4 w-4" />
+                    Customer Information
+                  </h4>
+                  <div className="space-y-3 p-4 bg-muted/50 rounded-lg">
+                    <div className="space-y-1">
+                      <p className="text-sm text-muted-foreground">Name</p>
+                      <p className="font-medium">{customer?.name || 'Unknown Customer'}</p>
+                    </div>
+                    <div className="space-y-1">
+                      <p className="text-sm text-muted-foreground flex items-center gap-2">
+                        <Mail className="h-3 w-3" />
+                        Email
+                      </p>
+                      <p className="font-medium">{customer?.email || 'Not provided'}</p>
+                    </div>
+                    <div className="space-y-1">
+                      <p className="text-sm text-muted-foreground flex items-center gap-2">
+                        <Phone className="h-3 w-3" />
+                        Phone
+                      </p>
+                      <p className="font-medium">{customer?.email || 'Not provided'}</p>
+                    </div>
+                  </div>
+                </div>
+
+                {/* Vendor Information */}
+                {vendor && (
+                  <div className="space-y-4 pt-4 border-t">
+                    <h4 className="font-medium flex items-center gap-2">
+                      <Building2 className="h-4 w-4" />
+                      Vendor Information
+                    </h4>
+                    <div className="space-y-3 p-4 bg-muted/50 rounded-lg">
+                      <div className="space-y-1">
+                        <p className="text-sm text-muted-foreground">Name</p>
+                        <p className="font-medium">{vendor.name}</p>
+                      </div>
+                      <div className="space-y-1">
+                        <p className="text-sm text-muted-foreground flex items-center gap-2">
+                          <Mail className="h-3 w-3" />
+                          Email
+                        </p>
+                        <p className="font-medium">{vendor.email}</p>
+                      </div>
+                    </div>
+                  </div>
+                )}
+
+                {/* Attachments */}
+                {selectedRequest.attachments && selectedRequest.attachments.length > 0 && (
+                  <div className="space-y-4 pt-4 border-t">
+                    <h4 className="font-medium flex items-center gap-2">
+                      <FileText className="h-4 w-4" />
+                      Attachments
+                    </h4>
+                    <div className="space-y-2">
+                      <p className="text-sm text-muted-foreground">
+                        Documents shared by customer or admin
+                      </p>
+                      <div className="space-y-2">
+                        {selectedRequest.attachments.map((attachment, index) => (
+                          <div 
+                            key={index} 
+                            className="flex items-center justify-between p-3 border rounded-lg hover:bg-muted/50 transition-colors"
+                          >
+                            <div className="flex items-center gap-3">
+                              <FileText className="h-5 w-5 text-muted-foreground" />
+                              <span className="font-medium text-sm">{attachment}</span>
+                            </div>
+                            <Button
+                              variant="outline"
+                              size="sm"
+                              onClick={() => {
+                                const link = document.createElement('a');
+                                link.href = `#${attachment}`;
+                                link.download = attachment;
+                                link.click();
+                                toast({
+                                  title: "Download Started",
+                                  description: `Downloading ${attachment}...`,
+                                });
+                              }}
+                            >
+                              <Download className="h-4 w-4 mr-2" />
+                              Download
+                            </Button>
+                          </div>
+                        ))}
+                      </div>
+                    </div>
+                  </div>
+                )}
+
+                {/* Notes */}
+                <div className="space-y-4 pt-4 border-t">
+                  <h4 className="font-medium flex items-center gap-2">
+                    <FileText className="h-4 w-4" />
+                    Notes
+                  </h4>
+                  <div className="space-y-2">
+                    <Textarea
+                      placeholder="Add notes about this request..."
+                      className="min-h-[100px]"
+                      defaultValue={selectedRequest.details}
+                    />
+                    <Button size="sm" className="w-full">
+                      <Save className="h-4 w-4 mr-2" />
+                      Save Notes
+                    </Button>
+                  </div>
+                </div>
               </div>
-            </div>
-          )}
+            );
+          })()}
         </SheetContent>
       </Sheet>
     </div>

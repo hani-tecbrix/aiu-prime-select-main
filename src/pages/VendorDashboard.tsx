@@ -2,7 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
-import { Tabs, TabsContent } from '@/components/ui/tabs';
+import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
@@ -17,7 +17,7 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
-import { Plus, Eye, Check, X, Upload, DollarSign, Save, FileText, Calendar, MapPin, Package, ClipboardList, Truck, CreditCard, Filter, Search, MoreVertical, MessageSquare, Download, User, Mail, Phone, Building2, TrendingUp, Users } from 'lucide-react';
+import { Plus, Eye, Check, X, Upload, DollarSign, Save, FileText, Calendar, MapPin, Package, ClipboardList, Truck, CreditCard, Filter, Search, MoreVertical, MessageSquare, Download, User, Mail, Phone, Building2, TrendingUp, Users, ChevronLeft, ChevronRight } from 'lucide-react';
 import { ServiceRequest, Service } from '@/types/service';
 import { categories as allCategories, mockUsers, services } from '@/data/mockData';
 import { useAuth } from '@/context/AuthContext';
@@ -136,6 +136,7 @@ const VendorDashboard = ({ activeTab, onTabChange }: VendorDashboardProps) => {
   const [dateFilter, setDateFilter] = useState<string>('all');
   const [selectedRequestDetails, setSelectedRequestDetails] = useState<ServiceRequest | null>(null);
   const [termsAccepted, setTermsAccepted] = useState(false);
+  const [requestDetailTab, setRequestDetailTab] = useState<string>('customer');
   const { user } = useAuth();
   const { toast } = useToast();
 
@@ -144,10 +145,51 @@ const VendorDashboard = ({ activeTab, onTabChange }: VendorDashboardProps) => {
     '2': 'Business Bay, Dubai, UAE, PO Box 12345',
   };
 
-  // Reset terms accepted when request changes
+  // Mock notes - in real app, this would come from API
+  const requestNotesData: Record<string, { customerNotes?: string; adminNotes?: string }> = {
+    '1': {
+      customerNotes: 'Please ensure all documents are processed quickly. I need this completed by next week.',
+      adminNotes: 'Priority request - customer needs expedited processing. All documents verified.',
+    },
+    '2': {
+      customerNotes: 'Business trip scheduled for next month. Need visa approval ASAP.',
+      adminNotes: 'Visa application approved. Documents submitted to immigration.',
+    },
+    '3': {
+      customerNotes: 'Following up on the LLC formation. Please provide status update.',
+      adminNotes: 'Trade license application in progress. Expected completion: 2-3 business days.',
+    },
+    '4': {
+      customerNotes: 'Thank you for the quick service. Everything was handled professionally.',
+      adminNotes: 'Service completed successfully. Customer satisfied with the process.',
+    },
+  };
+
+  // Reset terms accepted and tab when request changes
   useEffect(() => {
     setTermsAccepted(false);
+    setRequestDetailTab('customer');
   }, [selectedRequestDetails?.id]);
+
+  // Get current request index and navigation functions
+  const currentRequestIndex = selectedRequestDetails 
+    ? mockRequests.findIndex(r => r.id === selectedRequestDetails.id)
+    : -1;
+  
+  const canGoPrevious = currentRequestIndex > 0;
+  const canGoNext = currentRequestIndex >= 0 && currentRequestIndex < mockRequests.length - 1;
+
+  const handlePreviousRequest = () => {
+    if (canGoPrevious) {
+      setSelectedRequestDetails(mockRequests[currentRequestIndex - 1]);
+    }
+  };
+
+  const handleNextRequest = () => {
+    if (canGoNext) {
+      setSelectedRequestDetails(mockRequests[currentRequestIndex + 1]);
+    }
+  };
 
   const getStatusColor = (status: string) => {
     switch (status) {
@@ -584,110 +626,118 @@ const VendorDashboard = ({ activeTab, onTabChange }: VendorDashboardProps) => {
         </TabsContent>
 
         <TabsContent value="payments" className="space-y-4">
+          {/* Earnings Summary - Separate Section */}
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <Card className="p-4 relative border-l-4 border-green-500 bg-gradient-to-bl from-green-50 to-white rounded-t-xl">
+              <div className="flex items-center gap-2">
+                <DollarSign className="h-5 w-5 text-green-600" />
+                <div>
+                  <p className="text-sm text-muted-foreground">Total Earnings</p>
+                  <p className="text-2xl font-bold text-green-600">AED 2,850</p>
+                </div>
+              </div>
+            </Card>
+            <Card className="p-4 relative border-l-4 border-purple-500 bg-gradient-to-bl from-purple-50 to-white rounded-t-xl">
+              <div className="flex items-center gap-2">
+                <DollarSign className="h-5 w-5 text-purple-600" />
+                <div>
+                  <p className="text-sm text-muted-foreground">Commission Paid</p>
+                  <p className="text-2xl font-bold text-purple-600">AED 225</p>
+                </div>
+              </div>
+            </Card>
+          </div>
+
+          {/* Payment History Table */}
           <Card>
             <CardHeader>
-              <CardTitle>Earnings & Payments</CardTitle>
+              <CardTitle>Payment History</CardTitle>
               <CardDescription>
-                Track your earnings after platform commission and admin verification.
+                View your payment history and transaction details.
               </CardDescription>
             </CardHeader>
             <CardContent>
-              <div className="space-y-6">
-                {/* Earnings Summary */}
-                <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-                  <Card className="p-4">
-                    <div className="flex items-center gap-2">
-                      <DollarSign className="h-5 w-5 text-green-600" />
-                      <div>
-                        <p className="text-sm text-muted-foreground">Total Earnings</p>
-                        <p className="text-2xl font-bold text-green-600">AED 2,850</p>
-                      </div>
-                    </div>
-                  </Card>
-                  <Card className="p-4">
-                    <div className="flex items-center gap-2">
-                      <DollarSign className="h-5 w-5 text-blue-600" />
-                      <div>
-                        <p className="text-sm text-muted-foreground">Pending Payment</p>
-                        <p className="text-2xl font-bold text-blue-600">AED 1,275</p>
-                      </div>
-                    </div>
-                  </Card>
-                  <Card className="p-4">
-                    <div className="flex items-center gap-2">
-                      <DollarSign className="h-5 w-5 text-purple-600" />
-                      <div>
-                        <p className="text-sm text-muted-foreground">Commission Paid</p>
-                        <p className="text-2xl font-bold text-purple-600">AED 225</p>
-                      </div>
-                    </div>
-                  </Card>
-                </div>
-
-                {/* Payment History */}
-                <div className="space-y-4">
-                  <h4 className="font-medium">Recent Payments</h4>
-
-                  <Card className="p-4 hover:shadow-md transition-shadow">
-                    <div className="flex justify-between items-start">
-                      <div className="space-y-2">
-                        <div className="flex items-center gap-2">
-                          <h3 className="font-semibold">LLC Formation Service</h3>
-                          <Badge className="bg-green-100 text-green-800">Paid</Badge>
+              <div className="rounded-md border">
+                <Table>
+                  <TableHeader>
+                    <TableRow>
+                      <TableHead>Service</TableHead>
+                      <TableHead>Request ID</TableHead>
+                      <TableHead>Date</TableHead>
+                      <TableHead>Gross Amount</TableHead>
+                      <TableHead>Commission</TableHead>
+                      <TableHead>Net Amount</TableHead>
+                      <TableHead>Status</TableHead>
+                      <TableHead className="text-right">Invoice</TableHead>
+                    </TableRow>
+                  </TableHeader>
+                  <TableBody>
+                    <TableRow className="hover:bg-muted/50">
+                      <TableCell>
+                        <div>
+                          <p className="font-medium">LLC Formation Service</p>
+                          <p className="text-xs text-muted-foreground">Complete LLC company formation package</p>
                         </div>
-                        <p className="text-sm text-muted-foreground">
-                          Request #1 - Complete LLC company formation package
-                        </p>
-                        <div className="flex items-center gap-4 text-sm text-muted-foreground">
-                          <div className="flex items-center gap-1">
-                            <Calendar className="h-4 w-4" />
-                            Completed: Jan 20, 2024
-                          </div>
-                          <div className="flex items-center gap-1">
-                            <MapPin className="h-4 w-4" />
-                            Dubai Marina
-                          </div>
+                      </TableCell>
+                      <TableCell>
+                        <span className="text-sm font-mono">#1</span>
+                      </TableCell>
+                      <TableCell>
+                        <div className="text-sm">Jan 20, 2024</div>
+                      </TableCell>
+                      <TableCell className="font-semibold">
+                        AED 11,250
+                      </TableCell>
+                      <TableCell className="text-muted-foreground">
+                        AED 1,250
+                      </TableCell>
+                      <TableCell className="font-semibold text-green-600">
+                        AED 10,000
+                      </TableCell>
+                      <TableCell>
+                        <Badge className="bg-green-100 text-green-800">Paid</Badge>
+                      </TableCell>
+                      <TableCell className="text-right">
+                        <Button size="sm" variant="outline">
+                          <Eye className="h-3 w-3 mr-1" />
+                          View
+                        </Button>
+                      </TableCell>
+                    </TableRow>
+                    <TableRow className="hover:bg-muted/50">
+                      <TableCell>
+                        <div>
+                          <p className="font-medium">Tourist Visa Service</p>
+                          <p className="text-xs text-muted-foreground">30-day single-entry tourist visa</p>
                         </div>
-                      </div>
-                      <div className="text-right space-y-1">
-                        <p className="text-lg font-bold text-green-600">AED 11,250</p>
-                        <p className="text-xs text-muted-foreground">Commission: AED 1,250</p>
-                        <p className="text-sm font-medium">Net: AED 10,000</p>
-                      </div>
-                    </div>
-                  </Card>
-
-                  <Card className="p-4 hover:shadow-md transition-shadow">
-                    <div className="flex justify-between items-start">
-                      <div className="space-y-2">
-                        <div className="flex items-center gap-2">
-                          <h3 className="font-semibold">Tourist Visa Service</h3>
-                          <Badge className="bg-yellow-100 text-yellow-800">Pending</Badge>
-                        </div>
-                        <p className="text-sm text-muted-foreground">
-                          Request #2 - 30-day single-entry tourist visa
-                        </p>
-                        <div className="flex items-center gap-4 text-sm text-muted-foreground">
-                          <div className="flex items-center gap-1">
-                            <Calendar className="h-4 w-4" />
-                            Completed: Jan 14, 2024
-                          </div>
-                          <div className="flex items-center gap-1">
-                            <MapPin className="h-4 w-4" />
-                            Dubai
-                          </div>
-                        </div>
-                      </div>
-                      <div className="text-right space-y-1">
-                        <p className="text-lg font-bold text-blue-600">AED 405</p>
-                        <p className="text-xs text-muted-foreground">Commission: AED 45</p>
-                        <p className="text-sm font-medium">Net: AED 360</p>
-                      </div>
-                    </div>
-                  </Card>
-
-                  
-                </div>
+                      </TableCell>
+                      <TableCell>
+                        <span className="text-sm font-mono">#2</span>
+                      </TableCell>
+                      <TableCell>
+                        <div className="text-sm">Jan 14, 2024</div>
+                      </TableCell>
+                      <TableCell className="font-semibold">
+                        AED 405
+                      </TableCell>
+                      <TableCell className="text-muted-foreground">
+                        AED 45
+                      </TableCell>
+                      <TableCell className="font-semibold text-green-600">
+                        AED 360
+                      </TableCell>
+                      <TableCell>
+                        <Badge className="bg-green-100 text-green-800">Paid</Badge>
+                      </TableCell>
+                      <TableCell className="text-right">
+                        <Button size="sm" variant="outline">
+                          <Eye className="h-3 w-3 mr-1" />
+                          View
+                        </Button>
+                      </TableCell>
+                    </TableRow>
+                  </TableBody>
+                </Table>
               </div>
             </CardContent>
           </Card>
@@ -828,17 +878,6 @@ const VendorDashboard = ({ activeTab, onTabChange }: VendorDashboardProps) => {
                     ))}
                   </SelectContent>
                 </Select>
-              </div>
-
-              <div>
-                <Label htmlFor="short-description">Short Description *</Label>
-                <Input
-                  id="short-description"
-                  placeholder="Brief description (max 100 characters)"
-                  value={newService.shortDescription}
-                  onChange={(e) => setNewService({ ...newService, shortDescription: e.target.value })}
-                  maxLength={100}
-                />
               </div>
 
               <div>
@@ -988,12 +1027,6 @@ const VendorDashboard = ({ activeTab, onTabChange }: VendorDashboardProps) => {
                       <Upload className="h-4 w-4 mr-2" />
                       Upload Image
                     </Button>
-                    <Input
-                      placeholder="Or enter URL"
-                      value={newService.image?.startsWith('blob:') ? '' : newService.image}
-                      onChange={(e) => setNewService({ ...newService, image: e.target.value })}
-                      className="flex-1"
-                    />
                   </div>
                   {newService.image && (
                     <div className="aspect-video bg-muted rounded-md overflow-hidden">
@@ -1028,15 +1061,44 @@ const VendorDashboard = ({ activeTab, onTabChange }: VendorDashboardProps) => {
           if (!open) {
             setSelectedRequestDetails(null);
             setTermsAccepted(false);
+            setRequestDetailTab('customer');
           }
         }}
       >
         <SheetContent className="w-full md:w-[67%] lg:w-[50%] sm:max-w-none overflow-y-auto">
           <SheetHeader>
-            <SheetTitle>Request Details</SheetTitle>
-            <SheetDescription>
-              View complete details and manage this service request.
-            </SheetDescription>
+            <div className="flex items-center justify-between">
+              <div className="flex-1">
+                <SheetTitle>Request Details</SheetTitle>
+                <SheetDescription>
+                  View complete details and manage this service request.
+                </SheetDescription>
+              </div>
+              {/* Navigation Arrows */}
+              <div className="flex items-center gap-2">
+                <Button
+                  variant="outline"
+                  size="icon"
+                  onClick={handlePreviousRequest}
+                  disabled={!canGoPrevious}
+                  className="h-8 w-8"
+                >
+                  <ChevronLeft className="h-4 w-4" />
+                </Button>
+                <span className="text-sm text-muted-foreground min-w-[60px] text-center">
+                  {currentRequestIndex + 1} / {mockRequests.length}
+                </span>
+                <Button
+                  variant="outline"
+                  size="icon"
+                  onClick={handleNextRequest}
+                  disabled={!canGoNext}
+                  className="h-8 w-8"
+                >
+                  <ChevronRight className="h-4 w-4" />
+                </Button>
+              </div>
+            </div>
           </SheetHeader>
 
           {selectedRequestDetails && (() => {
@@ -1056,31 +1118,6 @@ const VendorDashboard = ({ activeTab, onTabChange }: VendorDashboardProps) => {
                     <Badge className={getStatusColor(selectedRequestDetails.status)}>
                       {selectedRequestDetails.status.replace('_', ' ')}
                     </Badge>
-                  </div>
-
-                  <div className="grid grid-cols-2 gap-4">
-                    <div className="space-y-1">
-                      <p className="text-sm text-muted-foreground">Service Price</p>
-                      <p className="text-xl font-bold text-green-600">
-                        AED {selectedRequestDetails.price.toLocaleString()}
-                      </p>
-                    </div>
-                    <div className="space-y-1">
-                      <p className="text-sm text-muted-foreground">Created Date</p>
-                      <p className="font-medium">
-                        {new Date(selectedRequestDetails.createdAt).toLocaleDateString()}
-                      </p>
-                    </div>
-                    <div className="space-y-1">
-                      <p className="text-sm text-muted-foreground">Last Updated</p>
-                      <p className="font-medium">
-                        {new Date(selectedRequestDetails.updatedAt).toLocaleDateString()}
-                      </p>
-                    </div>
-                    <div className="space-y-1">
-                      <p className="text-sm text-muted-foreground">Request ID</p>
-                      <p className="font-medium">#{selectedRequestDetails.id}</p>
-                    </div>
                   </div>
                 </div>
 
@@ -1139,73 +1176,128 @@ const VendorDashboard = ({ activeTab, onTabChange }: VendorDashboardProps) => {
                   </div>
                 )}
 
-                {/* Customer Information */}
-                <div className="space-y-4 pt-4 border-t">
-                  <h4 className="font-medium flex items-center gap-2">
-                    <User className="h-4 w-4" />
-                    Customer Information
-                  </h4>
-                  <div className="space-y-3 p-4 bg-muted/50 rounded-lg">
-                    <div className="space-y-1">
-                      <p className="text-sm text-muted-foreground">Name</p>
-                      <p className="font-medium">{customer?.name || 'Unknown Customer'}</p>
-                    </div>
-                    <div className="space-y-1">
-                      <p className="text-sm text-muted-foreground flex items-center gap-2">
-                        <MapPin className="h-3 w-3" />
-                        Address
-                      </p>
-                      <p className="font-medium">{customerAddress}</p>
-                    </div>
-                  </div>
-                </div>
+                {/* Tabs for Customer Information, Attachments, and Notes */}
+                <div className="pt-4 border-t">
+                  <Tabs value={requestDetailTab} onValueChange={setRequestDetailTab} className="w-full">
+                    <TabsList className="grid w-full grid-cols-3 bg-muted">
+                      <TabsTrigger value="customer" className="flex items-center gap-2">
+                        <User className="h-4 w-4" />
+                        Customer Info
+                      </TabsTrigger>
+                      <TabsTrigger value="attachments" className="flex items-center gap-2">
+                        <FileText className="h-4 w-4" />
+                        Attachments
+                      </TabsTrigger>
+                      <TabsTrigger value="notes" className="flex items-center gap-2">
+                        <MessageSquare className="h-4 w-4" />
+                        Notes
+                      </TabsTrigger>
+                    </TabsList>
 
-                {/* Attachments */}
-                {selectedRequestDetails.attachments && selectedRequestDetails.attachments.length > 0 && (
-                  <div className="space-y-4 pt-4 border-t">
-                    <h4 className="font-medium flex items-center gap-2">
-                      <FileText className="h-4 w-4" />
-                      Attachments
-                    </h4>
-                    <div className="space-y-2">
-                      <p className="text-sm text-muted-foreground">
-                        Documents shared by customer or admin
-                      </p>
-                      <div className="space-y-2">
-                        {selectedRequestDetails.attachments.map((attachment, index) => (
-                          <div 
-                            key={index} 
-                            className="flex items-center justify-between p-3 border rounded-lg hover:bg-muted/50 transition-colors"
-                          >
-                            <div className="flex items-center gap-3">
-                              <FileText className="h-5 w-5 text-muted-foreground" />
-                              <span className="font-medium text-sm">{attachment}</span>
-                            </div>
-                            <Button
-                              variant="outline"
-                              size="sm"
-                              onClick={() => {
-                                // In real app, this would download the actual file
-                                // For now, we'll create a download link
-                                const link = document.createElement('a');
-                                link.href = `#${attachment}`;
-                                link.download = attachment;
-                                link.click();
-                                toast({
-                                  title: "Download Started",
-                                  description: `Downloading ${attachment}...`,
-                                });
-                              }}
-                            >
-                              <Download className="h-4 w-4 mr-2" />
-                              Download
-                            </Button>
-                          </div>
-                        ))}
+                    {/* Customer Information Tab */}
+                    <TabsContent value="customer" className="mt-4">
+                      <div className="space-y-3 p-4 bg-muted/50 rounded-lg">
+                        <div className="space-y-1">
+                          <p className="text-sm text-muted-foreground">Name</p>
+                          <p className="font-medium">{customer?.name || 'Unknown Customer'}</p>
+                        </div>
+                        <div className="space-y-1">
+                          <p className="text-sm text-muted-foreground flex items-center gap-2">
+                            <MapPin className="h-3 w-3" />
+                            Address
+                          </p>
+                          <p className="font-medium">{customerAddress}</p>
+                        </div>
+                        
                       </div>
-                    </div>
-                  </div>
-                )}
+                    </TabsContent>
+
+                    {/* Attachments Tab */}
+                    <TabsContent value="attachments" className="mt-4">
+                      {selectedRequestDetails.attachments && selectedRequestDetails.attachments.length > 0 ? (
+                        <div className="space-y-2">
+                          <p className="text-sm text-muted-foreground">
+                            Documents shared by customer or admin
+                          </p>
+                          <div className="space-y-2">
+                            {selectedRequestDetails.attachments.map((attachment, index) => (
+                              <div 
+                                key={index} 
+                                className="flex items-center justify-between p-3 border rounded-lg hover:bg-muted/50 transition-colors"
+                              >
+                                <div className="flex items-center gap-3">
+                                  <FileText className="h-5 w-5 text-muted-foreground" />
+                                  <span className="font-medium text-sm">{attachment}</span>
+                                </div>
+                                <Button
+                                  variant="outline"
+                                  size="sm"
+                                  onClick={() => {
+                                    const link = document.createElement('a');
+                                    link.href = `#${attachment}`;
+                                    link.download = attachment;
+                                    link.click();
+                                    toast({
+                                      title: "Download Started",
+                                      description: `Downloading ${attachment}...`,
+                                    });
+                                  }}
+                                >
+                                  <Download className="h-4 w-4 mr-2" />
+                                  Download
+                                </Button>
+                              </div>
+                            ))}
+                          </div>
+                        </div>
+                      ) : (
+                        <div className="text-center py-8 text-muted-foreground">
+                          <FileText className="h-12 w-12 mx-auto mb-2 opacity-50" />
+                          <p>No attachments available</p>
+                        </div>
+                      )}
+                    </TabsContent>
+
+                    {/* Notes Tab */}
+                    <TabsContent value="notes" className="mt-4">
+                      <div className="space-y-4">
+                        {/* Customer Notes */}
+                        <div className="space-y-2">
+                          <div className="flex items-center gap-2">
+                            <User className="h-4 w-4 text-muted-foreground" />
+                            <h5 className="font-medium text-sm">Customer Notes</h5>
+                          </div>
+                          <div className="p-4 bg-muted/50 rounded-lg border">
+                            {requestNotesData[selectedRequestDetails.id]?.customerNotes ? (
+                              <p className="text-sm text-foreground whitespace-pre-wrap">
+                                {requestNotesData[selectedRequestDetails.id].customerNotes}
+                              </p>
+                            ) : (
+                              <p className="text-sm text-muted-foreground italic">No customer notes available</p>
+                            )}
+                          </div>
+                        </div>
+
+                        {/* Admin Notes */}
+                        <div className="space-y-2">
+                          <div className="flex items-center gap-2">
+                            <Building2 className="h-4 w-4 text-muted-foreground" />
+                            <h5 className="font-medium text-sm">Admin Notes</h5>
+                          </div>
+                          <div className="p-4 bg-blue-50 rounded-lg border border-blue-200">
+                            {requestNotesData[selectedRequestDetails.id]?.adminNotes ? (
+                              <p className="text-sm text-foreground whitespace-pre-wrap">
+                                {requestNotesData[selectedRequestDetails.id].adminNotes}
+                              </p>
+                            ) : (
+                              <p className="text-sm text-muted-foreground italic">No admin notes available</p>
+                            )}
+                          </div>
+                        </div>
+                      </div>
+                    </TabsContent>
+                  </Tabs>
+                </div>
 
                 {/* Actions */}
                 <div className="space-y-4 pt-4 border-t">
@@ -1223,7 +1315,16 @@ const VendorDashboard = ({ activeTab, onTabChange }: VendorDashboardProps) => {
                             htmlFor="terms" 
                             className="text-sm font-medium cursor-pointer"
                           >
-                            I have read and agree to the terms and conditions
+                            I have read and agree to the{' '}
+                            <a 
+                              href="/terms-and-conditions" 
+                              target="_blank" 
+                              rel="noopener noreferrer"
+                              className="text-blue-600 hover:text-blue-700 underline"
+                              onClick={(e) => e.stopPropagation()}
+                            >
+                              terms and conditions
+                            </a>
                           </Label>
                           <p className="text-xs text-muted-foreground mt-1">
                             By accepting this request, you agree to fulfill the service requirements and comply with platform policies.
